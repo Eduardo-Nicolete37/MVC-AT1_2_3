@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Controllers;
+use App\Core\View;
 use App\Models\Chamado;
 
 class ChamadoController extends BaseController{
@@ -30,40 +31,19 @@ class ChamadoController extends BaseController{
         echo "<h2>LogiTech Sistemas - Listagem de Chamados</h2>";
     }
 
-    public function editar(string $id = '0'): void{
-        $id = (int) $id;
-        $chamado = $this->chamadoModel->buscarPorId($id);
-        if (!$chamado) {
-            $this->mensagem("Chamado não encontrado");
-            $this->redirect('/chamado/index');
-        }
-
-        $this->exibirMensagem();
-        echo "<h2>Editar chamado #{$id}</h2>";
-        echo "<form action='/chamado/atualizar' method='POST'>";
-        echo "<input type='hidden' name='id' value='" . htmlspecialchars((string) $chamado['id']) . "'>";
-        echo "<label>Título:</label>";
-        echo "<input type='text' name='titulo' required value='" . htmlspecialchars($chamado['titulo']) . "'>";
-        echo "<br><label>Descrição:</label>";
-        echo "<textarea name='descricao' required>" . htmlspecialchars($chamado['descricao']) . "</textarea>";
-        echo "<br><label>Prioridade:</label>";
-        echo "<input type='text' name='prioridade' required value='" . htmlspecialchars($chamado['prioridade']) . "'>";
-        echo "<br><label>Status:</label>";
-        echo "<select name='status'>";
-
-        $statusPermitidos = ['Aberto', 'Em Andamento', 'Concluido'];
-
-        foreach ($statusPermitidos as $status) {
-            $selecionado = ($chamado['status'] === $status) ? 'selected' : '';
-            echo "<option value='" . htmlspecialchars($status) . "' {$selecionado}>";
-            echo htmlspecialchars($status);
-            echo "</option>";
-        }
-
-        echo "</select>";
-        echo "<br><button type='submit'>Salvar alterações</button>";
-        echo "</form>";
+    public function editar(string $id): void{
+    $id = (int) $id;
+    $chamado = $this->chamadoModel->buscarPorId($id);
+    if (!$chamado) {
+        $this->mensagem("Chamado não encontrado.");
+        $this->redirect('?url=chamado/index');
+        return;
     }
+
+    View::render('chamados/editar', [
+        'chamado' => $chamado
+    ]);
+}
 
     public function atualizar(): void{
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
