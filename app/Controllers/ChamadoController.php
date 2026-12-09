@@ -1,8 +1,7 @@
 <?php 
 declare(strict_types=1);
-
 namespace App\Controllers;
-
+use App\Models\Chamado;
 class ChamadoController{
     
 public function index(): void {
@@ -17,5 +16,14 @@ public function criar(): void{
 public function exibir(string $id = '0'): void{
     echo "<h2>Detalhes do chamado técnico #{$id}</h2>";
 }
-}
+
+public function filtrar(string $status): void{
+    $model = new Chamado();
+    $chamados = $model->listarPorStatus($status);
+    echo "<h2>Chamados: " . htmlspecialchars($status) . "</h2>";
+    echo "<pre>";
+    print_r($chamados);
+    echo "</pre>";
+}}
+
 ?>
