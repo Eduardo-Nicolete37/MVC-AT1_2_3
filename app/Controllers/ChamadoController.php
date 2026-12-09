@@ -40,6 +40,26 @@ public function tecnicos(): void
     echo "</pre>";
 }
 
+public function buscar(string $id): void
+{
+    $model = new Chamado();
+    $resultado = $model->buscarPorId((int) $id);
+
+    echo "<pre>";
+    print_r($resultado);
+    echo "</pre>";
+}
+
+public function excluir(string $id): void
+{
+    $model = new Chamado();
+
+    if ($model->excluir((int) $id)) {
+        echo "Chamado excluído com sucesso!";
+    } else {
+        echo "Chamado não encontrado.";
+    }
+}
 
 }
 
