@@ -2,6 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use App\Models\Chamado;
+use App\Models\Tecnico;
 class ChamadoController{
     
 public function index(): void {
@@ -24,6 +25,22 @@ public function filtrar(string $status): void{
     echo "<pre>";
     print_r($chamados);
     echo "</pre>";
-}}
+}
+
+public function tecnicos(): void
+{
+    $model = new Tecnico();
+
+    $tecnicos = $model->listarAtivos();
+
+    echo "<h2>Técnicos ativos</h2>";
+
+    echo "<pre>";
+    print_r($tecnicos);
+    echo "</pre>";
+}
+
+
+}
 
 ?>
