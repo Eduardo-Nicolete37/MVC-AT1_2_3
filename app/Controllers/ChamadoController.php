@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 use App\Models\Chamado;
 
-class ChamadoController{
+class ChamadoController extends BaseController{
     private Chamado $chamadoModel;
     public function __construct(){
         $this->chamadoModel = new Chamado();
@@ -12,10 +12,6 @@ class ChamadoController{
         }
     }
 
-    private function redirecionar(string $rota): void{
-        header("Location: /chamado/{$rota}");
-        exit;
-    }
 
     private function mensagem(string $mensagem): void{
         $_SESSION['mensagem'] = $mensagem;
@@ -39,7 +35,7 @@ class ChamadoController{
         $chamado = $this->chamadoModel->buscarPorId($id);
         if (!$chamado) {
             $this->mensagem("Chamado não encontrado");
-            $this->redirecionar('index');
+            $this->redirect('/chamado/index');
         }
 
         $this->exibirMensagem();
@@ -71,7 +67,7 @@ class ChamadoController{
 
     public function atualizar(): void{
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->redirecionar('index');
+            $this->redirect('/chamado/index');
         }
 
         $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
@@ -85,12 +81,12 @@ class ChamadoController{
 
     if (!$chamadoAtual) {
         $this->mensagem("Chamado não encontrado.");
-        $this->redirecionar('index');
+        $this->redirect('/chamado/index');
     }
 
     if ($chamadoAtual['status'] === 'Concluido') {
         $this->mensagem("Este chamado está concluído e não pode ser alterado.");
-        $this->redirecionar('index');
+        $this->redirect('/chamado/index');
     }
 
         $resultado = $this->chamadoModel->atualizar($id, $titulo, $descricao, $prioridade, $status);
@@ -101,7 +97,7 @@ class ChamadoController{
             $this->mensagem("Não foi possível atualizar o chamado.");
         }
 
-        $this->redirecionar('index');
+        $this->redirect('/chamado/index');
     }
 
     public function excluir(string $id): void{
@@ -109,12 +105,12 @@ class ChamadoController{
     $chamado = $this->chamadoModel->buscarPorId($id);
     if (!$chamado) {
         $this->mensagem("Chamado não encontrado.");
-        $this->redirecionar('index');
+        $this->redirect('/chamado/index');
     }
 
     if ($chamado['status'] === 'Concluido') {
         $this->mensagem("Este chamado está concluído e não pode ser excluído por motivos de auditoria.");
-        $this->redirecionar('index');
+        $this->redirect('/chamado/index');
     }
 
     if ($this->chamadoModel->excluir($id)) {
@@ -122,6 +118,12 @@ class ChamadoController{
     } else {
         $this->mensagem("Não foi possível excluir o chamado.");
     }
-    $this->redirecionar('index');
+    $this->redirect('/chamado/index');
 }
+
+    public function apiListar(): void{
+        $chamados = $this->chamadoModel->listarTodos();
+        $this->jsonResponse($chamados, 200);
+        }
+
 }
